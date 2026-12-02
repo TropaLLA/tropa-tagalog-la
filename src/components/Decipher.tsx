@@ -22,7 +22,7 @@ export function PuzzleBoard({
   puzzle: Puzzle;
   onNext: () => void;
   nextLabel: string;
-  onSolved?: () => void;
+  onSolved?: (result: { tries: number; hints: number }) => void;
   progress?: string;
 }) {
   const order = useMemo(() => wordsInOrder(puzzle), [puzzle]);
@@ -76,8 +76,8 @@ export function PuzzleBoard({
     setResults(r);
     setTries((t) => t + 1);
     if (order.every((w) => r[w])) {
-        setSolved(true);
-        onSolved?.();
+      setSolved(true);
+      onSolved?.({ tries: tries + 1, hints });
     }
   }
 

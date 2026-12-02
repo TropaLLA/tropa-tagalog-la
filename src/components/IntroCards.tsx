@@ -1,12 +1,12 @@
 "use client";
-
+ 
 import { useState } from "react";
 import Image from "next/image";
 import TopBar from "@/components/TopBar";
 import { VolumeUpFill } from "react-bootstrap-icons";
-import { speak } from "@/lib/speech";
+import { playWord } from "@/lib/audio";
 import type { IntroCard } from "@/lib/lessons";
-
+ 
 export default function IntroCards({
   title,
   cards,
@@ -19,13 +19,13 @@ export default function IntroCards({
   const [i, setI] = useState(0);
   const card = cards[i];
   const last = i === cards.length - 1;
-
+ 
   return (
     <>
       <TopBar title={title} backHref="/lesson" />
       <div>
         <p className="chat-progress">{i + 1}/{cards.length}</p>
-
+ 
         <div className="intro-card">
           <div className="intro-art">
             {card.image ? (
@@ -37,11 +37,11 @@ export default function IntroCards({
           <h2 className="intro-word">{card.word}</h2>
           <p className="intro-phonetic">{card.phonetic}</p>
           <p className="intro-meaning">{card.meaning}</p>
-          <button type="button" className="icon-btn" onClick={() => speak(card.word)} aria-label="Listen">
+          <button type="button" className="icon-btn" onClick={() => playWord(card.word)} aria-label="Listen">
             <VolumeUpFill size={20} />
           </button>
         </div>
-
+ 
         <div className="intro-actions">
           {i > 0 && (
             <button type="button" className="login-btn login-btn-secondary" onClick={() => setI(i - 1)}>
@@ -56,7 +56,7 @@ export default function IntroCards({
             {last ? "Start lesson" : "Next"}
           </button>
         </div>
-
+ 
         <button type="button" className="mode-toggle" onClick={onDone}>
           Skip to practice
         </button>

@@ -1,0 +1,80 @@
+/* Styles for the story screens. Mirrors Decipher.module.css (same tokens, radii, chips, cards). */
+.page { padding: 1rem 1rem 0; }
+.wrap { display: flex; flex-direction: column; gap: 0.9rem; padding: 0 0 2rem; }
+.title { margin: 0; font-size: 1.6rem; font-weight: 800; }
+.label { margin: 0; font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.8; }
+.hint { margin: 0; font-size: 0.9rem; font-weight: 600; opacity: 0.85; }
+.stack { display: flex; flex-direction: column; gap: 0.5rem; }
+.stack :global(.login-btn) { margin-top: 0; }
+ 
+/* white card, like .clue */
+.card { display: flex; align-items: flex-start; gap: 0.75rem; padding: 0.9rem 1rem; border-radius: 1.25rem; background: var(--white); }
+.cardBody { display: flex; flex-direction: column; gap: 0.4rem; min-width: 0; flex: 1; }
+.emoji { font-size: 2rem; line-height: 1; }
+.prompt { font-size: 1.1rem; font-weight: 800; }
+.english { margin: 0; font-size: 0.9rem; font-weight: 600; opacity: 0.85; }
+ 
+/* yellow chip, like .word */
+.chip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.75rem;
+  border: 2px solid var(--navy);
+  border-radius: 0.9rem;
+  background: var(--yellow);
+  color: var(--navy);
+  font: inherit;
+  font-weight: 800;
+  text-align: center;
+  cursor: pointer;
+}
+.chip:disabled { cursor: default; }
+.chipSelected { background: var(--navy); color: var(--white); }
+.chipDone, .chipRight { background: var(--green); }
+.chipDone { opacity: 0.7; }
+.chipWrong { background: #fde2e2; border-color: var(--red); }
+ 
+/* matching */
+.cols { display: flex; gap: 0.6rem; }
+.col { display: flex; flex-direction: column; gap: 0.5rem; flex: 1; min-width: 0; }
+ 
+/* fill in the blank */
+.fillSentence { margin: 0; font-size: 1.15rem; font-weight: 700; line-height: 1.9; }
+.blank {
+  display: inline-block;
+  min-width: 3rem;
+  padding: 0 0.6rem;
+  border: 2px solid var(--navy);
+  border-radius: 0.9rem;
+  background: var(--yellow);
+  text-align: center;
+  font-weight: 800;
+}
+.blankDone { background: var(--green); }
+.options { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.options .chip { flex: 1; min-width: 6rem; }
+ 
+/* typed answers, like .guessInput */
+.field {
+  width: 100%;
+  height: 2.75rem;
+  padding: 0 1rem;
+  border: 2px solid var(--navy);
+  border-radius: 1.5rem;
+  background: var(--white);
+  color: var(--navy);
+  font-size: 16px; /* stops iOS zooming on focus */
+}
+ 
+/* message boxes, like .msg */
+.msg { padding: 0.75rem 1rem; border-radius: 1rem; font-weight: 700; background: var(--white); }
+.msgOk { background: var(--green); }
+.msgBad { background: #fde2e2; border: 2px solid var(--red); }
+ 
+/* quiz */
+.question { margin: 0; font-size: 1.3rem; font-weight: 800; }
+.emojiChip { min-height: 4.5rem; font-size: 2.2rem; }
+.typeRow { display: flex; flex-direction: column; gap: 0.5rem; }
+.typeRow :global(.login-btn) { margin-top: 0; }

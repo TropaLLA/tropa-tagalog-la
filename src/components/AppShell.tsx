@@ -5,7 +5,7 @@ import NavBar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import AchievementToaster from "@/components/AchievementToaster";
 
-const NO_CHROME = ["/auth", "/home", "/vocab", "/lesson", "/settings", "/achievements", "/call", "/decipher", "/daily", "/situations"];
+const NO_CHROME = ["/auth", "/home", "/vocab", "/lesson", "/settings", "/achievements", "/call", "/decipher", "/daily", "/situations", "/story"];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
