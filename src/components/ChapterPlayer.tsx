@@ -7,21 +7,26 @@ import Matching from "@/components/Matching";
 import FillBlank from "@/components/FillBlank";
 import RecallTest from "@/components/RecallTest";
 import Quiz from "@/components/Quiz";
+import SentenceBuilder from "@/components/SentenceBuilder";
+import CultureMoment from "@/components/CultureMoment";
 import DialogueScene from "@/components/DialogueScene";
 import Placement from "@/components/Placement";
 import TopBar from "@/components/TopBar";
+import { StageProvider } from "@/components/StageContext";
 import { PUZZLES, wordsInOrder } from "@/lib/decipher";
-import { makeFillItems, makePairs, makeQuiz, seededShuffle } from "@/lib/minigames";
-import { isRight, type Chapter, type Line, type Term } from "@/lib/chapter";
+import { makeBuilderItems, makeFillItems, makePairs, makeQuiz, makeSentenceFill, seededShuffle } from "@/lib/minigames";
+import { isRight, type Chapter, type Line, type Sentence, type Term } from "@/lib/chapter";
 import { load, store, type Start, type Tier } from "@/lib/save";
 import daily from "./Daily.module.css";
  
 type Beat =
-  | { kind: "dialogue"; lines: Line[] }
+  | { kind: "dialogue"; lines: Line[]; bg?: string }
   | { kind: "cards"; module: string; terms: Term[] }
   | { kind: "decipher"; module: string; ref: string }
   | { kind: "matching" | "fill"; module: string; terms: Term[] }
   | { kind: "quiz"; module: string; terms: Term[]; mode: "check" | "type" }
+  | { kind: "culture"; module: string }
+  | { kind: "sfill" | "build"; module: string; sentences: Sentence[] }
   | { kind: "moduleResult"; module: string }
   | { kind: "recall" }
   | { kind: "finale" }
@@ -31,20 +36,26 @@ type Beat =
 // No `only` plays the whole chapter. opening = include the opening dialogue.
 function buildBeats(ch: Chapter, start: Start, only?: string, opening = true): Beat[] {
   const beats: Beat[] = [];
-  if (opening && only !== "test") beats.push({ kind: "dialogue", lines: ch.opening[start] ?? ch.opening.house });
+  if (opening && only !== "test") beats.push({ kind: "dialogue", lines: ch.opening[start] ?? ch.opening.house, bg: ch.bg });
  
   const mods = only === "test" ? [] : only ? ch.modules.filter((m) => m.id === only) : ch.modules;
   for (const m of mods) {
-    if (m.intro) beats.push({ kind: "dialogue", lines: m.intro });
-    // One bite-sized module: cards, a quick check, matching, (decipher), then typing it yourself.
+    const bg = m.bg ?? ch.bg;
+    if (m.intro) beats.push({ kind: "dialogue", lines: m.intro, bg });
+    // One bite-sized module: cards, a culture moment, a quick check, matching, (decipher),
+    // grammar drills on short sentences, then typing the words yourself.
     for (const t of m.terms) beats.push({ kind: "cards", module: m.id, terms: [t] });
+    if (m.culture) beats.push({ kind: "culture", module: m.id });
     beats.push({ kind: "quiz", module: m.id, terms: m.terms, mode: "check" });
     if (m.terms.length >= 2) beats.push({ kind: "matching", module: m.id, terms: m.terms });
     if (m.decipher) beats.push({ kind: "decipher", module: m.id, ref: m.decipher });
     if (makeFillItems(m.terms).length) beats.push({ kind: "fill", module: m.id, terms: m.terms });
+    const sents = m.sentences ?? [];
+    if (sents.some((x) => x.blank)) beats.push({ kind: "sfill", module: m.id, sentences: sents });
+    if (sents.length) beats.push({ kind: "build", module: m.id, sentences: sents });
     beats.push({ kind: "quiz", module: m.id, terms: m.terms, mode: "type" });
     beats.push({ kind: "moduleResult", module: m.id });
-    beats.push({ kind: "dialogue", lines: m.outro });
+    beats.push({ kind: "dialogue", lines: m.outro, bg });
   }
  
   if (!only || only === "test") {
@@ -138,12 +149,14 @@ export default function ChapterPlayer({
     return (
       <>
         <TopBar title={chapter.title} backHref="/story" onBack={onExit} />
+        <StageProvider bg={chapter.bg}>
         <Placement
           onDone={(s) => {
             store({ ...load(), start: s });
             setChosen(s);
           }}
         />
+        </StageProvider>
       </>
     );
   }
@@ -153,13 +166,13 @@ export default function ChapterPlayer({
  
   if (beat.kind === "cards") {
     const m = chapter.modules.find((x) => x.id === beat.module)!;
-    return <IntroCards key={i} title={m.title} cards={beat.terms} onDone={next} />;
+    return <IntroCards key={i} title={m.title} cards={beat.terms} onDone={next} onExit={onExit} />;
   }
  
   let body: React.ReactNode = null;
  
   if (beat.kind === "dialogue") {
-    body = <DialogueScene key={i} lines={beat.lines} onDone={next} />;
+    body = <DialogueScene key={i} lines={beat.lines} bg={beat.bg} onDone={next} />;
   } else if (beat.kind === "decipher") {
     const puzzle = PUZZLES.find((p) => p.id === beat.ref);
     body = puzzle ? (
@@ -189,6 +202,15 @@ export default function ChapterPlayer({
         onDone={(n) => { record(beat.module, n, items.length); next(); }}
       />
     );
+  } else if (beat.kind === "culture") {
+    const m = chapter.modules.find((x) => x.id === beat.module)!;
+    body = <CultureMoment key={i} culture={m.culture!} onDone={next} />;
+  } else if (beat.kind === "sfill") {
+    const items = makeSentenceFill(beat.sentences);
+    body = <FillBlank key={i} items={items} onDone={(n) => { record(beat.module, n, items.length); next(); }} />;
+  } else if (beat.kind === "build") {
+    const items = makeBuilderItems(beat.sentences);
+    body = <SentenceBuilder key={i} items={items} onDone={(n) => { record(beat.module, n, items.length); next(); }} />;
   } else if (beat.kind === "moduleResult") {
     const m = chapter.modules.find((x) => x.id === beat.module)!;
     const pct = pctOf(beat.module);
@@ -208,7 +230,7 @@ export default function ChapterPlayer({
   } else if (beat.kind === "recall") {
     body = <RecallTest key={i} terms={testTerms} onDone={(a) => { setAnswers(a); next(); }} />;
   } else if (beat.kind === "finale") {
-    body = <DialogueScene key={i} lines={finaleLines()} onDone={() => { saveFinale(); next(); }} />;
+    body = <DialogueScene key={i} lines={finaleLines()} bg={chapter.bg} onDone={() => { saveFinale(); next(); }} />;
   } else {
     const label = { high: "Lola understood you perfectly", mid: "Mostly understood", low: "Lots of confusion at the table" }[tier];
     body = (
@@ -227,10 +249,17 @@ export default function ChapterPlayer({
     );
   }
  
+  // Each module gets a fresh stage: its background, and Tambay's mood reset to neutral.
+  const modId = "module" in beat ? beat.module : undefined;
+  const stageBg = chapter.modules.find((m) => m.id === modId)?.bg ?? chapter.bg;
+ 
   return (
     <>
       <TopBar title={chapter.title} backHref="/story" onBack={onExit} />
-      {body}
+      <StageProvider key={modId ?? "story"} bg={stageBg}>
+        {body}
+      </StageProvider>
     </>
   );
 }
+ 

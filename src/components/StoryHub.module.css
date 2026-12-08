@@ -45,6 +45,14 @@
   background: linear-gradient(#fbe7c3, #f1c98a);
   touch-action: pan-y;
 }
+/* background art: oversized so the edges never show while it shifts; moves least, so it reads as farthest away */
+.bg {
+  position: absolute;
+  inset: -12px;
+  transform: translate(calc(var(--px, 0) * -5px), calc(var(--py, 0) * -3px));
+  transition: transform 0.15s ease-out;
+}
+.bgImg { object-fit: cover; }
 .hero {
   position: absolute;
   inset: 8% 0 0;
@@ -148,7 +156,7 @@
  
 @media (prefers-reduced-motion: reduce) {
   .enter, .heroImg, .lights span { animation: none; }
-  .viewport, .track, .hero, .lights, .barFill { transition: none; }
+  .viewport, .track, .bg, .hero, .lights, .barFill { transition: none; }
 }
  
 /* fit the chapter select screen without scrolling: the preview takes whatever height is left */

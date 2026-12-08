@@ -2,6 +2,8 @@
  
 import { useState } from "react";
 import type { FillItem } from "@/lib/minigames";
+import TambayWindow, { type SayLine } from "@/components/TambayWindow";
+import { useReact } from "@/components/StageContext";
 import { recordActivity } from "@/lib/progress";
 import s from "./Story.module.css";
  
@@ -20,6 +22,7 @@ export default function FillBlank({
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const react = useReact();
  
   const item = items[index];
   const solved = picked !== null && picked === item?.answer;
@@ -38,7 +41,9 @@ export default function FillBlank({
   function choose(option: string) {
     if (solved) return;
     setPicked(option);
-    if (option !== item.answer) setMistakes((m) => m + 1);
+    const right = option === item.answer;
+    if (!right) setMistakes((m) => m + 1);
+    react(right);
   }
  
   function next() {
@@ -51,11 +56,22 @@ export default function FillBlank({
     }
   }
  
+  const says: SayLine[] = [
+    { text: `Fill in the blank: “${item.translation}”` },
+    ...(solved
+      ? [{ text: "Magaling!", tone: "ok" as const }]
+      : picked
+        ? [{ text: "Not quite. Try another word.", tone: "error" as const }]
+        : []),
+  ];
+ 
   return (
     <div className={s.wrap}>
       <p className={s.label}>
         Fill in the blank · {index + 1}/{items.length}
       </p>
+ 
+      <TambayWindow lines={says} />
  
       <div className={s.card}>
         <div className={s.cardBody}>
@@ -64,7 +80,6 @@ export default function FillBlank({
             <span className={cx(s.blank, solved && s.blankDone)}>{solved ? item.answer : "?"}</span>
             {item.after}
           </p>
-          <p className={s.english}>{item.translation}</p>
         </div>
       </div>
  
@@ -86,15 +101,12 @@ export default function FillBlank({
         ))}
       </div>
  
-      {picked && !solved && <div className={`${s.msg} ${s.msgBad}`}>Not quite. Try another word.</div>}
       {solved && (
-        <>
-          <div className={`${s.msg} ${s.msgOk}`}>Magaling!</div>
-          <button type="button" className="login-btn login-btn-primary" onClick={next}>
-            {last ? doneLabel : "Next"}
-          </button>
-        </>
+        <button type="button" className="login-btn login-btn-primary" onClick={next}>
+          {last ? doneLabel : "Next"}
+        </button>
       )}
     </div>
   );
 }
+ 

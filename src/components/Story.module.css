@@ -78,3 +78,25 @@
 .emojiChip { min-height: 4.5rem; font-size: 2.2rem; }
 .typeRow { display: flex; flex-direction: column; gap: 0.5rem; }
 .typeRow :global(.login-btn) { margin-top: 0; }
+.listenBtn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+  border: 2px solid var(--navy);
+  border-radius: 50%;
+  background: var(--yellow);
+  color: var(--navy);
+  cursor: pointer;
+}
+ 
+/* sentence builder + culture moments */
+.answerBox { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; min-height: 3.5rem; padding: 0.6rem; border: 2px dashed var(--navy); border-radius: 1.25rem; background: var(--white); }
+.tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.5rem; }
+.noteText { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.5; }
+.chipText { justify-content: flex-start; padding: 0.6rem 0.9rem; font-weight: 700; text-align: left; }
+.chipSoft { background: var(--white); }
+ 
+.listenRow { display: flex; justify-content: center; }

@@ -48,7 +48,7 @@ function ProgressCard({ number, chapter, result }: { number: number; chapter: Ch
 }
  
 // Layered preview. Layers drift on their own and shift a little with the pointer, like a scene from the episode.
-function ChapterPreview({ title }: { title: string }) {
+function ChapterPreview({ title, bg }: { title: string; bg?: string }) {
   const [t, setT] = useState({ x: 0, y: 0 });
   return (
     <div
@@ -60,6 +60,11 @@ function ChapterPreview({ title }: { title: string }) {
       }}
       onPointerLeave={() => setT({ x: 0, y: 0 })}
     >
+      {bg && (
+        <div className={s.bg}>
+          <Image src={bg} alt="" fill sizes="(max-width: 480px) 100vw, 420px" className={s.bgImg} priority />
+        </div>
+      )}
       <div className={s.lights}>
         <span /><span /><span /><span />
       </div>
@@ -150,7 +155,7 @@ export default function StoryHub() {
             <div key={sl.number} className={s.slide} aria-hidden={sl.number !== slide.number}>
               {sl.kind === "chapter" ? (
                 <>
-                  <ChapterPreview title={`Chapter ${sl.number}`} />
+                  <ChapterPreview title={`Chapter ${sl.number}`} bg={sl.bg} />
                   <h2 className={s.slideTitle}>{sl.chapter.title}</h2>
                   <p className={s.tagline}>{sl.tagline}</p>
                   <button type="button" className="login-btn login-btn-primary" onClick={open} disabled={sl.number !== slide.number}>

@@ -2,6 +2,8 @@
  
 import { useMemo, useState } from "react";
 import { seededShuffle, type Pair } from "@/lib/minigames";
+import TambayWindow, { type SayLine } from "@/components/TambayWindow";
+import { useReact } from "@/components/StageContext";
 import { recordActivity } from "@/lib/progress";
 import s from "./Story.module.css";
  
@@ -22,6 +24,7 @@ export default function Matching({
   const [matched, setMatched] = useState<string[]>([]);
   const [wrong, setWrong] = useState<string | null>(null);
   const [mistakes, setMistakes] = useState(0);
+  const react = useReact();
   const finished = matched.length === pairs.length;
  
   function pickRight(id: string) {
@@ -30,18 +33,25 @@ export default function Matching({
       const next = [...matched, id];
       setMatched(next);
       setLeft(null);
+      react(true);
       if (next.length === pairs.length) recordActivity();
     } else {
       setMistakes((m) => m + 1);
       setWrong(id);
+      react(false);
       setTimeout(() => setWrong(null), 500);
     }
   }
  
+  const says: SayLine[] = finished
+    ? [{ text: mistakes === 0 ? "Magaling! No mistakes." : `Magaling! ${mistakes} mistake${mistakes === 1 ? "" : "s"}.`, tone: "ok" }]
+    : wrong
+      ? [{ text: "Match each phrase with its meaning." }, { text: "Oops, not that pair. Try again.", tone: "error" }]
+      : [{ text: "Match each phrase with its meaning." }, { text: "Tap one on the left, then its partner on the right." }];
+ 
   return (
     <div className={s.wrap}>
-      <h1 className={s.title}>Match the phrases</h1>
-      <p className={s.hint}>Tap a phrase, then tap its meaning.</p>
+      <TambayWindow lines={says} />
  
       <div className={s.cols}>
         <div className={s.col}>
@@ -73,15 +83,11 @@ export default function Matching({
       </div>
  
       {finished && (
-        <>
-          <div className={`${s.msg} ${s.msgOk}`}>
-            Magaling! {mistakes === 0 ? "No mistakes." : `${mistakes} mistake${mistakes === 1 ? "" : "s"}.`}
-          </div>
-          <button type="button" className="login-btn login-btn-primary" onClick={() => onDone(mistakes)}>
-            {doneLabel}
-          </button>
-        </>
+        <button type="button" className="login-btn login-btn-primary" onClick={() => onDone(mistakes)}>
+          {doneLabel}
+        </button>
       )}
     </div>
   );
 }
+ 

@@ -2,6 +2,7 @@
  
 import { useState } from "react";
 import type { Start } from "@/lib/save";
+import TambayWindow, { type SayLine } from "@/components/TambayWindow";
 import s from "./Story.module.css";
  
 const LEVELS = [
@@ -25,8 +26,7 @@ export default function Placement({ onDone }: { onDone: (start: Start) => void }
   if (step === -1) {
     return (
       <div className={s.wrap}>
-        <p className={s.label}>Before we start</p>
-        <h1 className={s.title}>Have you learned Tagalog before?</h1>
+        <TambayWindow lines={[{ text: "Kumusta! I'm Tambay." }, { text: "Have you learned Tagalog before?" }]} />
         <div className={s.stack}>
           {LEVELS.map((l) => (
             <button
@@ -49,7 +49,7 @@ export default function Placement({ onDone }: { onDone: (start: Start) => void }
       <p className={s.label}>
         Quick check · {step + 1}/{QUICK.length}
       </p>
-      <h1 className={s.title}>{item.q}</h1>
+      <TambayWindow lines={[{ text: item.q }]} />
       <div className={s.stack}>
         {item.options.map((o) => (
           <button

@@ -1,15 +1,20 @@
 "use client";
  
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { VolumeUpFill } from "react-bootstrap-icons";
 import { normalize } from "@/lib/lessons";
+import TambayWindow, { type SayLine } from "@/components/TambayWindow";
+import { useReact } from "@/components/StageContext";
+import { playWord } from "@/lib/audio";
 import { recordActivity } from "@/lib/progress";
 import type { QuizItem } from "@/lib/minigames";
 import s from "./Story.module.css";
  
 const cx = (...c: (string | false)[]) => c.filter(Boolean).join(" ");
  
-const QUESTION = {
+const QUESTION: Record<QuizItem["kind"], (p: string) => string> = {
   meaning: (p: string) => `What does “${p}” mean?`,
+  listen: () => "Listen. What does it mean?",
   picture: (p: string) => `Which one is “${p}”?`,
   word: (p: string) => `How do you say “${p}”?`,
   type: (p: string) => `Type “${p}” in Tagalog`,
@@ -34,9 +39,17 @@ export default function Quiz({
   const [mistakes, setMistakes] = useState(0);
   const [solved, setSolved] = useState(false);
   const [revealed, setRevealed] = useState(false);
+  const react = useReact();
  
   const item = items[index];
   const last = index === items.length - 1;
+ 
+  // Listen questions play on their own when they appear; the button replays the clip.
+  const kind = item?.kind;
+  const prompt = item?.prompt;
+  useEffect(() => {
+    if (kind === "listen" && prompt) playWord(prompt);
+  }, [kind, prompt]);
  
   if (!item) {
     return (
@@ -49,6 +62,7 @@ export default function Quiz({
   }
  
   function wrong() {
+    react(false);
     setMistakes((m) => m + 1);
     setTries((t) => t + 1);
   }
@@ -56,8 +70,10 @@ export default function Quiz({
   function choose(o: string) {
     if (solved) return;
     setPicked(o);
-    if (item.answers.includes(o)) setSolved(true);
-    else wrong();
+    if (item.answers.includes(o)) {
+      setSolved(true);
+      react(true);
+    } else wrong();
   }
  
   // Typed answers get two tries, then the answer is shown so nobody gets stuck.
@@ -66,6 +82,7 @@ export default function Quiz({
     if (solved || !input.trim()) return;
     if (item.answers.some((a) => normalize(a) === normalize(input))) {
       setSolved(true);
+      react(true);
     } else {
       wrong();
       if (tries + 1 >= 2) {
@@ -89,18 +106,30 @@ export default function Quiz({
     setRevealed(false);
   }
  
+  const says: SayLine[] = [
+    { text: `${item.emoji ? item.emoji + " " : ""}${QUESTION[item.kind](item.prompt)}` },
+    ...(solved
+      ? [revealed ? { text: `It's “${item.answers[0]}”.`, tone: "hint" as const } : { text: "Magaling!", tone: "ok" as const }]
+      : tries > 0
+        ? [{ text: "Not quite. Try again.", tone: "error" as const }]
+        : []),
+  ];
+ 
   return (
     <div className={s.wrap}>
       <p className={s.label}>
         {label} · {index + 1}/{items.length}
       </p>
  
-      <div className={s.card}>
-        {item.emoji && <div className={s.emoji}>{item.emoji}</div>}
-        <div className={s.cardBody}>
-          <p className={s.question}>{QUESTION[item.kind](item.prompt)}</p>
+      <TambayWindow lines={says} />
+ 
+      {item.kind === "listen" && (
+        <div className={s.listenRow}>
+          <button type="button" className={s.listenBtn} onClick={() => playWord(item.prompt)} aria-label="Play the word">
+            <VolumeUpFill size={28} />
+          </button>
         </div>
-      </div>
+      )}
  
       {item.kind === "type" ? (
         <form className={s.typeRow} onSubmit={submit}>
@@ -139,17 +168,12 @@ export default function Quiz({
         </div>
       )}
  
-      {!solved && tries > 0 && <div className={`${s.msg} ${s.msgBad}`}>Not quite. Try again.</div>}
       {solved && (
-        <>
-          <div className={`${s.msg} ${revealed ? s.msgBad : s.msgOk}`}>
-            {revealed ? `It's “${item.answers[0]}”.` : "Magaling!"}
-          </div>
-          <button type="button" className="login-btn login-btn-primary" onClick={next}>
-            {last ? doneLabel : "Next"}
-          </button>
-        </>
+        <button type="button" className="login-btn login-btn-primary" onClick={next}>
+          {last ? doneLabel : "Next"}
+        </button>
       )}
     </div>
   );
 }
+ 

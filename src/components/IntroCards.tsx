@@ -7,14 +7,18 @@ import { VolumeUpFill } from "react-bootstrap-icons";
 import { playWord } from "@/lib/audio";
 import type { IntroCard } from "@/lib/lessons";
  
+// onExit = what the back arrow does. Story Mode passes it so back returns to the module screen.
+// Without it, the arrow falls back to a link to /lesson.
 export default function IntroCards({
   title,
   cards,
   onDone,
+  onExit,
 }: {
   title: string;
   cards: IntroCard[];
   onDone: () => void;
+  onExit?: () => void;
 }) {
   const [i, setI] = useState(0);
   const card = cards[i];
@@ -22,7 +26,7 @@ export default function IntroCards({
  
   return (
     <>
-      <TopBar title={title} backHref="/lesson" />
+      <TopBar title={title} backHref="/lesson" onBack={onExit} />
       <div>
         <p className="chat-progress">{i + 1}/{cards.length}</p>
  
