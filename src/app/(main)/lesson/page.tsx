@@ -24,7 +24,7 @@ export default function LessonHubPage() {
       <StoryModeCard />
  
       <h2 className="section-title" style={{ margin: "1.25rem 0 0.75rem" }}>
-        Chat with Tambay
+        Chat with Abcde
       </h2>
       <div className="module-list">
         {LESSONS.map((lesson) => {

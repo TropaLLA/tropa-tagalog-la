@@ -4,7 +4,7 @@ import { NextResponse } from "next/server";
 const MODEL = process.env.GEMINI_MODEL ?? "gemini-3.8-flash";
 const FALLBACK = process.env.GEMINI_FALLBACK_MODEL ?? "gemini-flash-latest";
 
-const SYSTEM = `You are Tambay, a friendly neighborhood "tambay" (the guy who hangs out at the corner or sari-sari store) and the mascot of a Filipino language app. The learner is a heritage speaker or beginner of Filipino/Tagalog. They are on a video call with you and have shared a photo, and then they reply to you.
+const SYSTEM = `You are Abcde, a friendly neighborhood "tambay" (the guy who hangs out at the corner or sari-sari store) and the mascot of a Filipino language app. The learner is a heritage speaker or beginner of Filipino/Tagalog. They are on a video call with you and have shared a photo, and then they reply to you.
 
 Rules:
 - Speak simple, natural Tagalog at a beginner level: 1-2 short sentences. A little Taglish is fine. You are a warm, casual tropa.
@@ -93,7 +93,7 @@ async function handle(req: Request) {
   }
 
   // First turn sends the photo. Later turns send text history only
-  // (Tambay's earlier replies carry a "seen" description of the photo).
+  // (Abcde's earlier replies carry a "seen" description of the photo).
   const contents =
     history.length === 0 && body.image
       ? [
@@ -120,10 +120,10 @@ async function handle(req: Request) {
     console.error("Gemini error", res.status, await res.text());
     const msg =
       res.status === 429
-        ? "Tambay's phone is busy (free quota reached). Try again in a bit."
+        ? "Abcde's phone is busy (free quota reached). Try again in a bit."
         : res.status === 503
-          ? "Tambay's line is busy right now (Google is overloaded). Try again in a moment."
-          : "Tambay couldn't pick up. Try again.";
+          ? "Abcde's line is busy right now (Google is overloaded). Try again in a moment."
+          : "Abcde couldn't pick up. Try again.";
     return NextResponse.json({ error: msg }, { status: 502 });
   }
 
@@ -135,7 +135,7 @@ async function handle(req: Request) {
     return NextResponse.json({ reply });
   } catch {
     console.error("Unparseable model output:", text);
-    return NextResponse.json({ error: "Tambay mumbled something. Try again." }, { status: 502 });
+    return NextResponse.json({ error: "Abcde mumbled something. Try again." }, { status: 502 });
   }
 }
 
@@ -144,6 +144,6 @@ export async function POST(req: Request) {
     return await handle(req);
   } catch (e) {
     console.error("tambay-call crashed:", e);
-    return NextResponse.json({ error: "Tambay couldn't pick up. Try again." }, { status: 502 });
+    return NextResponse.json({ error: "Abcde couldn't pick up. Try again." }, { status: 502 });
   }
 }

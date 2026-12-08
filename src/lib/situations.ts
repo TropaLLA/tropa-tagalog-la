@@ -6,7 +6,7 @@ export type Choice = {
   /** English description of the action or the translation of `say`. */
   text: string;
   rating: Rating;
-  /** Tambay's explanation, shown after the player picks. */
+  /** Abcde's explanation, shown after the player picks. */
   why: string;
 };
 

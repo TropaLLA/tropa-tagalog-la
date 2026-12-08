@@ -69,18 +69,18 @@ function Dashboard({ greeting, daily, progress }: DashboardProps) {
       <Link href="/daily" className={`${styles.card} ${doneToday ? styles.dailyDone : styles.daily}`}>
         <div className={styles.cardIcon}>{doneToday ? "✅" : "🧩"}</div>
         <div className={styles.cardBody}>
-          <span className={styles.tag}>Tambay Daily</span>
+          <span className={styles.tag}>Abcde Daily</span>
           <h3>{dailyTitle}</h3>
           <p>{dailyText}</p>
         </div>
         <span className={styles.chevron}>›</span>
       </Link>
 
-      <h2 className="section-title">Hang out with Tambay</h2>
+      <h2 className="section-title">Hang out with Abcde</h2>
       <Link href="/call" className={`${styles.card} ${styles.call}`}>
         <div className={styles.cardIcon}>📞</div>
         <div className={styles.cardBody}>
-          <span className={styles.tag}>Call Tambay</span>
+          <span className={styles.tag}>Call Abcde</span>
           <h3>Share a photo, chat in Tagalog</h3>
           <p>Show your food or your surroundings</p>
         </div>

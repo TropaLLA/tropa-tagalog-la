@@ -13,7 +13,7 @@ const RESULT_STYLE: Record<Rating, string> = { best: styles.best, ok: styles.ok,
 
 function Tambay({ size = 44 }: { size?: number }) {
   return (
-    <Image src="/headshot.png" alt="Tambay" width={size} height={size} className={styles.avatar} />
+    <Image src="/headshot.png" alt="Abcde" width={size} height={size} className={styles.avatar} />
   );
 }
 

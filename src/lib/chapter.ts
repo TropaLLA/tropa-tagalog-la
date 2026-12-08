@@ -5,10 +5,10 @@ import type { IntroCard } from "@/lib/lessons";
 // matching / fill helpers and IntroCards work on terms without conversion.
 export type Term = IntroCard & { id: string; alts?: string[] };
  
-// Tambay has two forms. Chapter 1 only uses "young"; later chapters can use "old".
+// Abcde has two forms. Chapter 1 only uses "young"; later chapters can use "old".
 export const TAMBAY = { young: "/neutral.png", old: "/neutral.png" }; // swap in real art later
  
-// Tambay's expressions. TambayWindow switches between these as the learner answers right or wrong.
+// Abcde's expressions. TambayWindow switches between these as the learner answers right or wrong.
 export type Mood = "neutral" | "thinking" | "disappointed" | "happy" | "excited";
 export const TAMBAY_MOODS: Record<Mood, string> = {
   neutral: TAMBAY.young,
@@ -23,7 +23,7 @@ export const SPRITES: Record<string, string> = {
   Lola: "/lola.png",
 };
  
-// mood = optional Tambay expression for a story line, e.g. L("Tambay", "Yes!", { mood: "excited" })
+// mood = optional Abcde expression for a story line, e.g. L("Tambay", "Yes!", { mood: "excited" })
 export type Line = { speaker?: string; text: string; form?: "young" | "old"; bg?: string; mood?: Mood };
  
 // blank = the grammar word to drill in fill-in-the-blank (po, ng, ang, si...)
@@ -74,9 +74,9 @@ export const CHAPTER_1: Chapter = {
   bg: "/backgrounds/house.jpg",
   opening: {
     house: [
-      L("", "Lola's house. The smell of garlic rice, the sound of a radio from the kitchen.", { bg: "/backgrounds/house.png" }),
-      L("Tambay", "Psst. I'm Tambay. You understand more than you think you do. Let's prove it."),
-      L("Tambay", "Lola is waiting. First, let's learn how to greet her properly."),
+      L("", "Lola's house. The smell of garlic rice, the sound of a radio from the kitchen.", { bg: "/backgrounds/house.jpg" }),
+      L("Abcde", "Psst. I'm Abcde. You understand more than you think you do. Let's prove it."),
+      L("Abcde", "Lola is waiting. First, let's learn how to greet her properly."),
     ],
   },
   modules: [
@@ -104,7 +104,7 @@ export const CHAPTER_1: Chapter = {
       },
       outro: [
         L("Lola", "Apo! Halika, halika."),
-        L("Tambay", "She's calling you over. Good thing you know how to say hello."),
+        L("Abcde", "She's calling you over. Good thing you know how to say hello."),
       ],
     },
     {
@@ -131,7 +131,7 @@ export const CHAPTER_1: Chapter = {
       },
       outro: [
         L("Lola", "Kain na! I made your favorite."),
-        L("Tambay", "Smells amazing. But there's more of the house to see first."),
+        L("Abcde", "Smells amazing. But there's more of the house to see first."),
       ],
     },
     {
@@ -158,7 +158,7 @@ export const CHAPTER_1: Chapter = {
       },
       outro: [
         L("Lola", "Halika, ipapakita ko ang buong bahay."),
-        L("Tambay", "A tour! Look at all the family photos on the wall."),
+        L("Abcde", "A tour! Look at all the family photos on the wall."),
       ],
     },
     {
@@ -185,7 +185,7 @@ export const CHAPTER_1: Chapter = {
       },
       outro: [
         L("Lola", "Nasa litrato silang lahat. Pamilya natin ito."),
-        L("Tambay", "Wait. One of the photos looks like it's missing someone..."),
+        L("Abcde", "Wait. One of the photos looks like it's missing someone..."),
       ],
     },
   ],
@@ -219,13 +219,13 @@ export const CHAPTER_1: Chapter = {
       {
         term: "salamat",
         right: [L("You", "{answer} po, Lola.")],
-        wrong: [L("You", "{answer} po, Lola."), L("Tambay", "Close... it's '{correct}'. Lola understood anyway.")],
+        wrong: [L("You", "{answer} po, Lola."), L("Abcde", "Close... it's '{correct}'. Lola understood anyway.")],
       },
     ],
     endings: {
-      high: [L("Lola", "Mukhang may sikreto ka sa akin. May dala ka bang sulat?"), L("Tambay", "Wait. What letter?")],
-      mid: [L("Lola", "Halika, may ipapakita ako sa iyo sa bodega."), L("Tambay", "Something is in the storeroom...")],
-      low: [L("Lola", "Mamaya na tayo mag-usap. May kailangan akong hanapin."), L("Tambay", "Lola seems worried. Let's practice before we follow her.")],
+      high: [L("Lola", "Mukhang may sikreto ka sa akin. May dala ka bang sulat?"), L("Abcde", "Wait. What letter?")],
+      mid: [L("Lola", "Halika, may ipapakita ako sa iyo sa bodega."), L("Abcde", "Something is in the storeroom...")],
+      low: [L("Lola", "Mamaya na tayo mag-usap. May kailangan akong hanapin."), L("Abcde", "Lola seems worried. Let's practice before we follow her.")],
     },
   },
 };

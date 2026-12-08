@@ -11,7 +11,7 @@ export default function StoryModeCard() {
       </span>
       <span className={s.storyText}>
         <strong>Story Mode</strong>
-        <small>Learn Tagalog through Tambay&apos;s story</small>
+        <small>Learn Tagalog through Abcde&apos;s story</small>
       </span>
     </Link>
   );

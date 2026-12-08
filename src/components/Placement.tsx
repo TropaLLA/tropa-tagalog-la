@@ -26,7 +26,7 @@ export default function Placement({ onDone }: { onDone: (start: Start) => void }
   if (step === -1) {
     return (
       <div className={s.wrap}>
-        <TambayWindow lines={[{ text: "Kumusta! I'm Tambay." }, { text: "Have you learned Tagalog before?" }]} />
+        <TambayWindow lines={[{ text: "Kumusta! I'm Abcde." }, { text: "Have you learned Tagalog before?" }]} />
         <div className={s.stack}>
           {LEVELS.map((l) => (
             <button

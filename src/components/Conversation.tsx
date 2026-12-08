@@ -242,7 +242,7 @@ export default function Conversation({ lesson }: { lesson: Lesson }) {
     );
   }
 
-  // What Tambay is saying right now: his latest consecutive lines, plus the current
+  // What Abcde is saying right now: his latest consecutive lines, plus the current
   // question if it isn't already among them (for example after a wrong answer).
   let start = messages.length;
   while (start > 0 && messages[start - 1].from === "mascot") start--;
@@ -310,7 +310,7 @@ export default function Conversation({ lesson }: { lesson: Lesson }) {
             <Image
               key={mood}
               src={SPRITES[mood]}
-              alt="Tambay"
+              alt="Abcde"
               width={500}
               height={1000}
               className="vn-sprite"
@@ -322,7 +322,7 @@ export default function Conversation({ lesson }: { lesson: Lesson }) {
                 </button>
               )}
             <div className="vn-box">
-              <div className="vn-name">Tambay</div>
+              <div className="vn-name">Abcde</div>
               {lines.map((m, i) => (
                 <div key={i} className={`vn-line ${m.tone ?? ""}`}>
                   {m.text}

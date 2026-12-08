@@ -27,7 +27,7 @@ const TIPS: Record<Hard, { tip: string; cta: { href: string; label: string } }> 
   },
   speaking: {
     tip: "Say your answers out loud, even when you're alone. Talking to yourself in Tagalog counts as practice, and mistakes are part of it.",
-    cta: { href: "/call", label: "Call Tambay" },
+    cta: { href: "/call", label: "Call Abcde" },
   },
   vocabulary: {
     tip: "Pick three words you missed and use each one in a short sentence of your own.",
@@ -53,7 +53,7 @@ export default function Reflection() {
   return (
     <section className={styles.card}>
       <div className={styles.head}>
-        <Image src="/headshot.png" alt="Tambay" width={44} height={44} className={styles.avatar} />
+        <Image src="/headshot.png" alt="Abcde" width={44} height={44} className={styles.avatar} />
         <div className={styles.bubble}>
           {stage === "feel" && "How was the lesson?"}
           {stage === "hard" && "What was the hardest part?"}

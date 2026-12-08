@@ -151,10 +151,10 @@ export default function CallPage() {
         </div>
         <div className="tc-center">
           {avatar(false)}
-          <h1 className="tc-name">Tambay</h1>
+          <h1 className="tc-name">Abcde</h1>
           <p className="tc-status">Uy! Ano&apos;ng meron diyan? Send mo sa akin ang picture!</p>
           <p className="tc-sub">
-            Share a photo of food, a place, or anything around you and Tambay will chat with you about it.
+            Share a photo of food, a place, or anything around you and Abcde will chat with you about it.
           </p>
         </div>
         {error && <p className="tc-error tc-error-pad">{error}</p>}
@@ -178,7 +178,7 @@ export default function CallPage() {
         <div className="tc-top" />
         <div className="tc-center">
           {avatar(true)}
-          <h1 className="tc-name">Tambay</h1>
+          <h1 className="tc-name">Abcde</h1>
           <p className="tc-status">Calling…</p>
         </div>
         <div className="tc-actions">
@@ -194,7 +194,7 @@ export default function CallPage() {
     <div className="tc-screen">
       <div className="tc-top">
         <div>
-          <div className="tc-title">Tambay</div>
+          <div className="tc-title">Abcde</div>
           <div className="tc-timer">{busy ? "typing…" : fmt(seconds)}</div>
         </div>
         <div className="tc-top-actions">
@@ -270,7 +270,7 @@ export default function CallPage() {
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            placeholder={busy ? "Tambay is typing…" : "Or type your own reply…"}
+            placeholder={busy ? "Abcde is typing…" : "Or type your own reply…"}
             disabled={busy}
           />
           <button type="submit" className="tc-send" aria-label="Send" disabled={busy}>

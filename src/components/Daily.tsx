@@ -29,7 +29,7 @@ function DailyToday() {
       <div className={board.top}>
         <span className={styles.streak}>🔥 {dayLabel(liveStreak(progress))}</span>
       </div>
-      <p className={styles.date}>Tambay Daily · {label}</p>
+      <p className={styles.date}>Abcde Daily · {label}</p>
 
       {alreadyDone ? (
         <div className={styles.done}>

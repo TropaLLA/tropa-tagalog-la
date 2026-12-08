@@ -6,7 +6,7 @@ import { useStage } from "@/components/StageContext";
  
 export type SayLine = { text: string; tone?: "ok" | "error" | "hint" };
  
-// Tambay's speech window, the same look as the chat lessons (stage, sprite, name tag, speech box).
+// Abcde's speech window, the same look as the chat lessons (stage, sprite, name tag, speech box).
 // Pass the lines he is saying right now: the question, then feedback after an answer.
 // Background and mood come from the StageProvider in ChapterPlayer. Before any answer he looks thoughtful.
 export default function TambayWindow({ lines }: { lines: SayLine[] }) {
@@ -19,9 +19,9 @@ export default function TambayWindow({ lines }: { lines: SayLine[] }) {
       className="vn-stage"
       style={stageStyle(bg)}
     >
-      <Sprite src={TAMBAY_MOODS[mood]} alt="Tambay" />
+      <Sprite src={TAMBAY_MOODS[mood]} alt="Abcde" />
       <div className="vn-box">
-        <div className="vn-name">Tambay</div>
+        <div className="vn-name">Abcde</div>
         {lines.map((l, i) => (
           <div key={i} className={`vn-line ${l.tone ?? ""}`}>
             {l.text}

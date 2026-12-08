@@ -5,7 +5,7 @@ export default function DailyPage() {
   return (
     <div className="app-screen">
       <div className="app-content">
-        <TopBar title="Tambay Daily" backHref="/home" />
+        <TopBar title="Abcde Daily" backHref="/home" />
         <Daily />
       </div>
     </div>

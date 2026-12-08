@@ -10,7 +10,7 @@ const look = {
   daily: { Icon: ChatQuote, color: "vocab-hub-card--green" },
 } as const;
 
-// Culture notes about Tambay. Plain cards, not links.
+// Culture notes about Abcde. Plain cards, not links.
 const CULTURE = [
   {
     Icon: Lightbulb,
@@ -72,7 +72,7 @@ export default function VocabHubPage() {
       </div>
 
       <h2 className="section-title culture-heading">Kilalanin si Tambay</h2>
-      <p className="culture-sub">Get to know Tambay</p>
+      <p className="culture-sub">Get to know Abcde</p>
       <div className="vocab-row">
         {CULTURE.map(({ Icon, title, body }) => (
           <article key={title} className="culture-card">
