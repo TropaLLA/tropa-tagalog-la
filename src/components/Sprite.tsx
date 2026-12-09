@@ -8,7 +8,11 @@ import { TAMBAY } from "@/lib/chapter";
 // so a typo or not-yet-drawn expression never leaves an empty window.
 export default function Sprite({ src, alt, priority }: { src: string; alt: string; priority?: boolean }) {
   const [failed, setFailed] = useState<string | null>(null);
-  const shown = failed === src ? TAMBAY.young : src;
+  if (process.env.NODE_ENV !== "production" && !src) {
+    console.warn(`Sprite got an empty src for "${alt}". Check the sprite lists in chapter.ts.`);
+  }
+  const shown = !src || failed === src ? TAMBAY.young : src;
+  if (!shown) return null;
   return (
     <Image
       key={shown}

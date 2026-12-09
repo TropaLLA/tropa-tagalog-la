@@ -1,6 +1,6 @@
 "use client";
  
-import { useState, useSyncExternalStore } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import { MicFill, VolumeUpFill } from "react-bootstrap-icons";
 import TambayWindow, { type SayLine } from "@/components/TambayWindow";
 import { useReact } from "@/components/StageContext";
@@ -9,7 +9,7 @@ import type { Term } from "@/lib/chapter";
 import { normalize } from "@/lib/lessons";
 import { recordActivity } from "@/lib/progress";
 import { canListen, listenAll, type ListenError } from "@/lib/speech";
-import s from "./Story.module.css";
+import s from "./SayIt.module.css";
  
 const cx = (...c: (string | false)[]) => c.filter(Boolean).join(" ");
 const noSubscribe = () => () => {};
@@ -41,9 +41,10 @@ function heardRight(t: Term, guesses: string[]) {
 }
  
 const PROBLEM: Record<ListenError | "unsupported", string> = {
-  denied: "I can't use the microphone. Allow it in your browser's site settings, or skip this round.",
+  denied: "I can't use the microphone. Allow it in your browser's site settings (the lock icon by the address), or skip this round.",
   silence: "I didn't hear anything. Tap the mic and try again.",
-  other: "Something went wrong with the microphone. Try again.",
+  service: "This browser's speech service isn't available (it happens in Brave and some others). Try Chrome or Edge, or skip this round.",
+  other: "I couldn't start the microphone. Check that it's allowed and not in use by another app, or skip this round.",
   unsupported: "This browser can't listen. Try Chrome or Edge, or skip this round.",
 };
  
@@ -58,8 +59,10 @@ export default function SayIt({
 }) {
   const react = useReact();
   const supported = useSyncExternalStore(noSubscribe, canListen, () => true);
+  const stopRef = useRef<(() => void) | null>(null);
   const [index, setIndex] = useState(0);
   const [listening, setListening] = useState(false);
+  const [phase, setPhase] = useState<"mic" | "speech" | null>(null);
   const [heard, setHeard] = useState<string | null>(null);
   const [problem, setProblem] = useState<ListenError | null>(null);
   const [tries, setTries] = useState(0);
@@ -94,23 +97,37 @@ export default function SayIt({
     }
   }
  
-  function start() {
-    if (listening || solved || gaveUp) return;
+  // Tapping the mic while it is listening stops it early.
+  function toggle() {
+    if (listening) {
+      stopRef.current?.();
+      return;
+    }
+    if (solved || gaveUp) return;
     setProblem(null);
     setHeard(null);
+    setPhase(null);
     setListening(true);
     let guesses: string[] = [];
-    const ok = listenAll(
+    const stop = listenAll(
       (g) => {
         guesses = g;
       },
       (error) => {
+        stopRef.current = null;
         setListening(false);
+        setPhase(null);
         if (guesses.length) check(guesses);
         else setProblem(error ?? "silence");
       },
+      setPhase,
     );
-    if (!ok) setListening(false);
+    if (stop) {
+      stopRef.current = stop;
+    } else {
+      setListening(false);
+      setProblem("other");
+    }
   }
  
   function next() {
@@ -141,6 +158,16 @@ export default function SayIt({
             : []),
   ];
  
+  const caption = listening
+    ? phase === "speech"
+      ? "I hear you…"
+      : phase === "mic"
+        ? "Mic is on. Say it now!"
+        : "Starting the microphone…"
+    : solved || gaveUp
+      ? ""
+      : `Tap the mic, then say “${t.word}”`;
+ 
   return (
     <div className={s.wrap}>
       <p className={s.label}>
@@ -149,33 +176,32 @@ export default function SayIt({
  
       <TambayWindow lines={says} />
  
-      <div className={s.card}>
-        <div className={s.emoji}>{t.emoji}</div>
-        <div className={s.cardBody}>
-          <p className={s.question}>{t.word}</p>
-          <p className={s.english}>
+      <div className={s.word}>
+        <span className={s.wordEmoji}>{t.emoji}</span>
+        <div className={s.wordBody}>
+          <p className={s.wordText}>{t.word}</p>
+          <p className={s.wordSub}>
             {t.phonetic} · {t.meaning}
           </p>
         </div>
+        <button type="button" className={s.hear} onClick={() => playWord(t.word)} aria-label="Hear the word">
+          <VolumeUpFill size={22} />
+        </button>
       </div>
  
-      <div className={s.micRow}>
-        <button type="button" className={s.listenBtn} onClick={() => playWord(t.word)} aria-label="Hear the word">
-          <VolumeUpFill size={28} />
-        </button>
+      <div className={s.micArea}>
         <button
           type="button"
-          className={cx(s.micBtn, listening && s.micOn)}
-          onClick={start}
-          disabled={listening || solved || gaveUp || !supported}
-          aria-label={listening ? "Listening" : "Tap and say the word"}
+          className={cx(s.mic, listening && s.micOn)}
+          onClick={toggle}
+          disabled={solved || gaveUp || !supported}
+          aria-label={listening ? "Stop listening" : "Tap and say the word"}
         >
-          <MicFill size={32} />
+          <MicFill size={40} />
         </button>
+        {caption && <p className={s.caption}>{caption}</p>}
+        {heard && <span className={s.heard}>You said: “{heard}”</span>}
       </div>
-      <p className={s.hint} style={{ textAlign: "center" }}>
-        {listening ? "Listening…" : "Tap the mic and say it. Your browser's speech service listens."}
-      </p>
  
       {(solved || gaveUp) && (
         <button type="button" className="login-btn login-btn-primary" onClick={next}>
@@ -186,6 +212,8 @@ export default function SayIt({
       <button type="button" className="mode-toggle" onClick={() => onDone(mistakes, answered)}>
         Skip speaking practice
       </button>
+      <p className={s.fine}>Uses your browser&apos;s speech recognition.</p>
     </div>
   );
 }
+ 

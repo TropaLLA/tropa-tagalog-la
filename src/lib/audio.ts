@@ -5,11 +5,22 @@ let current: HTMLAudioElement | null = null;
 // "Kumusta" -> "kumusta", so a word's clip is public/audio/<this>.mp3
 export const audioSlug = (word: string) => word.toLowerCase().replace(/[^a-z]/g, "");
  
-// Plays /audio/<word>.mp3. If the file is missing or the browser blocks it,
-// it falls back to the browser's built-in voice so the button never does nothing.
+// Plays /audio/<word>.mp3.
+// Only a file that fails to load falls back to the browser's built-in voice. A blocked autoplay, or a clip
+// interrupted by the next one, stays quiet, otherwise the clip and the browser voice end up playing together.
 export function playWord(word: string) {
   current?.pause();
+  if (typeof window !== "undefined") window.speechSynthesis?.cancel();
   const audio = new Audio(`/audio/${audioSlug(word)}.mp3`);
   current = audio;
-  audio.play().catch(() => speak(word));
+  audio.addEventListener(
+    "error",
+    () => {
+      if (current === audio) speak(word);
+    },
+    { once: true },
+  );
+  audio.play().catch(() => {
+    // Autoplay can be blocked until the first tap. The speaker button always works.
+  });
 }
